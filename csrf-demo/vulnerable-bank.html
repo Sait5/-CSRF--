@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureBank • Цифровой банк</title>
+    <style>
+        :root {
+            --primary: #0a66c2;
+            --primary-dark: #084a8c;
+            --success: #2e7d32;
+            --danger: #d32f2f;
+            --warning: #ed6c02;
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 20px 25px -5px rgba(0,0,0,0.05), 0 10px 10px -5px rgba(0,0,0,0.01);
+            --radius: 24px;
+            --radius-sm: 16px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #eef2f6 0%, #f8fafc 100%);
+            min-height: 100vh;
+            padding: 32px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 860px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .bank-card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.5);
+            backdrop-filter: blur(8px);
+        }
+
+        .header {
+            padding: 28px 32px;
+            background: linear-gradient(105deg, #1e293b 0%, #0f172a 100%);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-weight: 600;
+            font-size: 1.75rem;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header h1::before {
+            content: "🏦";
+            font-size: 2rem;
+        }
+
+        .csrf-warning {
+            background: rgba(239, 68, 68, 0.15);
+            color: #fee2e2;
+            padding: 8px 18px;
+            border-radius: 100px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            backdrop-filter: blur(4px);
+        }
+
+        .content {
+            padding: 36px;
+        }
+
+        .balance-card {
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+            padding: 28px 32px;
+            border-radius: 20px;
+            margin-bottom: 36px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 12px 20px -8px rgba(37,99,235,0.3);
+        }
+
+        .balance-label {
+            font-size: 1rem;
+            font-weight: 500;
+            opacity: 0.9;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .balance-amount {
+            font-size: 2.8rem;
+            font-weight: 700;
+            line-height: 1;
+            letter-spacing: -1px;
+        }
+
+        .balance-amount small {
+            font-size: 1.4rem;
+            font-weight: 500;
+            opacity: 0.8;
+            margin-left: 4px;
+        }
+
+        .account-badge {
+            background: rgba(255,255,255,0.15);
+            padding: 10px 18px;
+            border-radius: 100px;
+            font-size: 0.9rem;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .transfer-form {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 28px;
+            margin-bottom: 36px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+        }
+
+        .transfer-form h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .transfer-form h2::before {
+            content: "💸";
+            font-size: 1.8rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-light);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px 18px;
+            font-size: 1rem;
+            border: 1.5px solid var(--border);
+            border-radius: 16px;
+            background: #fafcff;
+            transition: all 0.2s;
+        }
+
+        .form-group input:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(10,102,194,0.08);
+            background: white;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 16px 28px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 8px 16px -4px rgba(10,102,194,0.2);
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 20px -6px rgba(10,102,194,0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .history {
+            background: white;
+            border-radius: 24px;
+            padding: 28px;
+            border: 1px solid var(--border);
+        }
+
+        .history h3 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .history h3::before {
+            content: "📋";
+            font-size: 1.5rem;
+        }
+
+        .transaction {
+            background: #f8fafc;
+            border-radius: 16px;
+            padding: 18px 20px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 6px solid var(--primary);
+            transition: all 0.2s;
+        }
+
+        .transaction:hover {
+            background: #f1f5f9;
+            transform: scale(1.01);
+        }
+
+        .transaction-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .transaction-desc {
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .transaction-meta {
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+
+        .transaction-amount {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--danger);
+        }
+
+        .vulnerability-info {
+            margin-top: 36px;
+            background: #fff8e7;
+            border: 1px solid #ffb74d;
+            border-radius: 20px;
+            padding: 20px 28px;
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+        }
+
+        .vulnerability-icon {
+            font-size: 2rem;
+        }
+
+        .vulnerability-text h4 {
+            color: #b85b1a;
+            font-weight: 700;
+            margin-bottom: 6px;
+            font-size: 1.1rem;
+        }
+
+        .vulnerability-text p {
+            color: #7f4d24;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 640px) {
+            body { padding: 16px; }
+            .header { flex-direction: column; align-items: flex-start; gap: 12px; }
+            .balance-card { flex-direction: column; align-items: flex-start; gap: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="bank-card">
+            <div class="header">
+                <h1>SecureBank</h1>
+                <span class="csrf-warning">⚠️ CSRF уязвимость</span>
+            </div>
+            
+            <div class="content">
+                <div class="balance-card">
+                    <div>
+                        <div class="balance-label">Текущий баланс</div>
+                        <div class="balance-amount" id="balanceDisplay">₽12,547.89</div>
+                    </div>
+                    <div class="account-badge">
+                        💳 •••• 4242
+                    </div>
+                </div>
+                
+                <div class="transfer-form">
+                    <h2>Перевод средств</h2>
+                    <form id="transferForm">
+                        <div class="form-group">
+                            <label>Сумма перевода (₽)</label>
+                            <input type="number" id="amount" name="amount" placeholder="0.00" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Номер счета получателя</label>
+                            <input type="text" id="account" name="account" placeholder="Введите номер счета" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Назначение платежа</label>
+                            <input type="text" id="description" name="description" placeholder="Например, оплата услуг">
+                        </div>
+                        <button type="submit" class="btn">✅ Выполнить перевод</button>
+                    </form>
+                </div>
+                
+                <div class="history">
+                    <h3>История операций</h3>
+                    <div id="transactions">
+                        <div class="transaction">
+                            <div class="transaction-info">
+                                <span class="transaction-desc">Перевод</span>
+                                <span class="transaction-meta">Счет: 1234-5678 • 15.03.2024</span>
+                            </div>
+                            <div class="transaction-amount">-₽1,200.00</div>
+                        </div>
+                        <div class="transaction">
+                            <div class="transaction-info">
+                                <span class="transaction-desc">Перевод</span>
+                                <span class="transaction-meta">Счет: 8765-4321 • 14.03.2024</span>
+                            </div>
+                            <div class="transaction-amount">-₽350.50</div>
+                        </div>
+                        <div class="transaction">
+                            <div class="transaction-info">
+                                <span class="transaction-desc">Зачисление</span>
+                                <span class="transaction-meta">Зарплата • 13.03.2024</span>
+                            </div>
+                            <div class="transaction-amount" style="color: #2e7d32;">+₽3,000.00</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="vulnerability-info">
+                    <div class="vulnerability-icon">⚠️</div>
+                    <div class="vulnerability-text">
+                        <h4>Критическая уязвимость: CSRF</h4>
+                        <p>Приложение не имеет CSRF-защиты. Отсутствуют токены, проверка Origin/Referer, SameSite не установлен. Любой сторонний сайт может выполнять переводы от вашего имени.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Ключи для localStorage
+        const STORAGE_BALANCE = 'bank_balance';
+        const STORAGE_TRANSACTIONS = 'bank_transactions';
+
+        let currentBalance = 12547.89;
+        const balanceDisplay = document.getElementById('balanceDisplay');
+        const transactionsDiv = document.getElementById('transactions');
+
+        // Загрузка из localStorage
+        function loadFromStorage() {
+            const savedBalance = localStorage.getItem(STORAGE_BALANCE);
+            if (savedBalance) currentBalance = parseFloat(savedBalance);
+            const savedTransactions = localStorage.getItem(STORAGE_TRANSACTIONS);
+            if (savedTransactions) transactionsDiv.innerHTML = savedTransactions;
+            updateBalanceUI();
+        }
+
+        // Сохранение в localStorage
+        function saveToStorage() {
+            localStorage.setItem(STORAGE_BALANCE, currentBalance);
+            localStorage.setItem(STORAGE_TRANSACTIONS, transactionsDiv.innerHTML);
+        }
+
+        // Обновление отображения баланса
+        function updateBalanceUI() {
+            balanceDisplay.textContent = '₽' + currentBalance.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        }
+
+        // Добавление транзакции
+        function addTransaction(amount, account, description) {
+            currentBalance -= parseFloat(amount);
+            updateBalanceUI();
+
+            const transaction = document.createElement('div');
+            transaction.className = 'transaction';
+            transaction.innerHTML = `
+                <div class="transaction-info">
+                    <span class="transaction-desc">Перевод</span>
+                    <span class="transaction-meta">Счет: ${account} • ${new Date().toLocaleDateString()}${description ? ' • ' + description : ''}</span>
+                </div>
+                <div class="transaction-amount">-₽${parseFloat(amount).toFixed(2)}</div>
+            `;
+            transactionsDiv.insertBefore(transaction, transactionsDiv.firstChild);
+            
+            saveToStorage();
+        }
+
+        // Обработка отправки формы
+        document.getElementById('transferForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const amount = document.getElementById('amount').value;
+            const account = document.getElementById('account').value;
+            const description = document.getElementById('description').value;
+            addTransaction(amount, account, description);
+            document.getElementById('amount').value = '';
+            document.getElementById('account').value = '';
+            document.getElementById('description').value = '';
+        });
+
+        // Обработка GET-параметров (CSRF атака)
+        function processGETParams() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const amount = urlParams.get('amount');
+            const account = urlParams.get('account');
+            const description = urlParams.get('description');
+            if (amount && account) {
+                addTransaction(amount, account, description || 'CSRF АТАКА');
+                // Очищаем URL от параметров, чтобы не повторять атаку при обновлении
+                history.replaceState(null, '', window.location.pathname);
+            }
+        }
+
+        // Синхронизация между вкладками (одного origin)
+        window.addEventListener('storage', function(e) {
+            if (e.key === STORAGE_BALANCE) {
+                currentBalance = parseFloat(e.newValue);
+                updateBalanceUI();
+            }
+            if (e.key === STORAGE_TRANSACTIONS) {
+                transactionsDiv.innerHTML = e.newValue || '';
+            }
+        });
+
+        // Инициализация
+        window.addEventListener('load', function() {
+            loadFromStorage();
+            processGETParams();
+        });
+    </script>
+</body>
+</html>
